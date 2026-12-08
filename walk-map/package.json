@@ -1,0 +1,30 @@
+{
+  "name": "walk-map",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview --port 4173",
+    "route": "NODE_USE_ENV_PROXY=1 node scripts/route.mjs",
+    "photos": "node scripts/photos.mjs",
+    "video": "node scripts/record.mjs",
+    "deck": "node scripts/deck.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "pptxgenjs": "^4.0.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-tc": "^5.3.2",
+    "@fontsource/sora": "^5.3.1",
+    "maplibre-gl": "^6.21.0"
+  },
+  "type": "module"
+}
