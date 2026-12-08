@@ -92,24 +92,43 @@ function skyStrip(slide, y, cur) { // 16 clickable dots on the day->night gradie
     link(slide, cx - 0.16, y - 0.16, 0.32, 0.32, stSlide(i), `${s.n} ${s.name}`);
   });
 }
-/** justified rows, natural aspect ratios, no cropping; returns boxes centred in the area */
+/** natural-ratio collage, no cropping: tries every split into rows and into columns,
+ *  keeps the one where the photos end up largest; boxes are centred in the area */
 function justify(aspects, W, H, gap) {
   const n = aspects.length; let best = null;
+  const groupings = [];
   for (let mask = 0; mask < 1 << (n - 1); mask++) {
-    const rows = [[0]]; for (let i = 1; i < n; i++) (mask >> (i - 1)) & 1 ? rows.push([i]) : rows.at(-1).push(i);
-    const hs = rows.map(r => (W - gap * (r.length - 1)) / r.reduce((a, i) => a + aspects[i], 0));
-    const tot = hs.reduce((a, b) => a + b, 0) + gap * (rows.length - 1);
-    const k = Math.min(1, H / tot), area = hs.reduce((a, h, j) => a + (h * k) * (h * k) * rows[j].reduce((s, i) => s + aspects[i], 0), 0);
-    const spread = Math.max(...hs) / Math.min(...hs);
-    const score = area / (W * H) - 0.04 * (spread - 1);
-    if (!best || score > best.score) best = { score, rows, hs, k, tot };
+    const g = [[0]]; for (let i = 1; i < n; i++) (mask >> (i - 1)) & 1 ? g.push([i]) : g.at(-1).push(i);
+    groupings.push(g);
   }
-  const { rows, hs, k, tot } = best, boxes = []; let y = (H - tot * k) / 2;
-  rows.forEach((r, j) => {
-    const h = hs[j] * k, rw = r.reduce((a, i) => a + aspects[i] * h, 0) + gap * (r.length - 1); let x = (W - rw) / 2;
-    for (const i of r) { boxes[i] = { x, y, w: aspects[i] * h, h }; x += aspects[i] * h + gap; }
-    y += h + gap;
-  });
+  for (const vertical of [false, true]) for (const g of groupings) {
+    // rows: each row shares a height; columns: each column shares a width
+    const sizes = g.map(r => vertical
+      ? (H - gap * (r.length - 1)) / r.reduce((a, i) => a + 1 / aspects[i], 0)
+      : (W - gap * (r.length - 1)) / r.reduce((a, i) => a + aspects[i], 0));
+    const tot = sizes.reduce((a, b) => a + b, 0) + gap * (g.length - 1);
+    const k = Math.min(1, (vertical ? W : H) / tot);
+    const area = g.reduce((a, r, j) => a + r.reduce((s, i) => s + (vertical ? (sizes[j] * k) ** 2 / aspects[i] : (sizes[j] * k) ** 2 * aspects[i]), 0), 0);
+    const spread = Math.max(...sizes) / Math.min(...sizes);
+    const score = area / (W * H) - 0.04 * (spread - 1);
+    if (!best || score > best.score) best = { score, g, sizes, k, tot, vertical };
+  }
+  const { g, sizes, k, tot, vertical } = best, boxes = [];
+  if (!vertical) {
+    let y = (H - tot * k) / 2;
+    g.forEach((r, j) => {
+      const h = sizes[j] * k, rw = r.reduce((a, i) => a + aspects[i] * h, 0) + gap * (r.length - 1); let x = (W - rw) / 2;
+      for (const i of r) { boxes[i] = { x, y, w: aspects[i] * h, h }; x += aspects[i] * h + gap; }
+      y += h + gap;
+    });
+  } else {
+    let x = (W - tot * k) / 2;
+    g.forEach((c, j) => {
+      const w = sizes[j] * k, ch = c.reduce((a, i) => a + w / aspects[i], 0) + gap * (c.length - 1); let y = (H - ch) / 2;
+      for (const i of c) { boxes[i] = { x, y, w, h: w / aspects[i] }; y += w / aspects[i] + gap; }
+      x += w + gap;
+    });
+  }
   return boxes;
 }
 

@@ -49,9 +49,9 @@ npm run dev
 2. **Root Directory** 設成 `walk-map`，Framework Preset 會自動判斷為 Vite（Build Command `npm run build`、Output Directory `dist`）。
 3. Deploy。如果網址跟上面不同，記得用 `npm run deck -- --url 你的網址` 重新產生簡報，或在 Canva 改按鈕連結。
 
-## 換成真正的照片
+## 更新照片
 
-目前 `public/photos/` 裡是**示意圖**（有標檔名，比例和真實照片一樣是直式／橫式混合）。拿到 `大學入門期末照片.zip` 後：
+`public/photos/` 裡是由 `大學入門期末照片.zip` 產生的大圖（長邊最多 1600px）和縮圖（420px）。照片有更動時：
 
 ```bash
 cd walk-map
